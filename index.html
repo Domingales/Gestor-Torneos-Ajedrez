@@ -1,0 +1,250 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gestor de Torneos de Ajedrez</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="logo-titulo">
+    <img src="Logoapp.png" alt="Logo" class="logo-app">
+    <h1>Gestor de Torneos de Ajedrez</h1>
+  </div>
+  <nav class="nav">
+    <button data-nav="home" class="btn">Inicio</button>
+    <button data-nav="participantes" class="btn">Participantes</button>
+    <button data-nav="torneos" class="btn">Torneos</button>
+    <button id="btn-exportar-full" class="btn secondary">Exportar Todo</button>
+    <label class="btn secondary">
+      Importar<input id="input-importar" type="file" accept="application/json" hidden>
+    </label>
+  </nav>
+</header>
+
+
+  <main>
+    <!-- ===================================================== -->
+    <!-- 🏠 HOME -->
+    <!-- ===================================================== -->
+    <section id="view-home" class="pantalla">
+      <div class="panel">
+        <h2>Resumen</h2>
+        <div class="grid">
+          <div class="card">
+            <div class="kpi" id="kpi-participantes">0</div>
+            <div class="kpi-label">Participantes en repositorio</div>
+          </div>
+          <div class="card">
+            <div class="kpi" id="kpi-t-activos">0</div>
+            <div class="kpi-label">Torneos activos</div>
+          </div>
+          <div class="card">
+            <div class="kpi" id="kpi-t-terminados">0</div>
+            <div class="kpi-label">Torneos terminados</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="btn-nuevo-torneo" class="btn primary">Nuevo torneo</button>
+          <button data-nav="torneos" class="btn">Ver torneos</button>
+          <button data-nav="participantes" class="btn">Gestionar participantes</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- 👤 PARTICIPANTES -->
+    <!-- ===================================================== -->
+    <section id="view-participantes" class="pantalla hidden">
+      <div class="panel">
+        <h2>Participantes</h2>
+        <div class="row">
+          <input id="busca-part" type="search" placeholder="Buscar por nombre..." />
+          <button id="btn-nuevo-part" class="btn primary">Añadir participante</button>
+        </div>
+        <table class="tabla">
+          <thead>
+            <tr><th>Nombre</th><th>Apellidos</th><th>ELO</th><th>Plataforma</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="tbody-participantes"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- 🧾 TORNEOS LISTA -->
+    <!-- ===================================================== -->
+    <section id="view-torneos" class="pantalla hidden">
+      <div class="panel">
+        <h2>Torneos</h2>
+        <div class="tabs">
+          <button class="tab active" data-tab="activos">Activos</button>
+          <button class="tab" data-tab="terminados">Terminados</button>
+        </div>
+        <div id="lista-activos"></div>
+        <div id="lista-terminados" class="hidden"></div>
+        <div class="actions">
+          <button id="btn-crear-torneo" class="btn primary">Crear nuevo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ⚙️ CONFIGURACIÓN DE TORNEO -->
+    <!-- ===================================================== -->
+    <section id="view-torneo-config" class="pantalla hidden">
+      <div class="panel">
+        <h2 id="titulo-config">Configurar torneo</h2>
+        <div class="grid-2">
+          <div>
+            <label>Nombre</label>
+            <input id="cfg-nombre" type="text" />
+            <label>Fecha</label>
+            <input id="cfg-fecha" type="date" />
+            <label>Tipo</label>
+            <select id="cfg-tipo">
+              <option value="liga">Liga (todos contra todos)</option>
+              <option value="suizo">Suizo</option>
+              <option value="eliminacion">Eliminación simple</option>
+            </select>
+            <label>Rondas (si aplica)</label>
+            <input id="cfg-rondas" type="number" min="1" value="5" />
+            <fieldset>
+              <legend>Reglas de puntuación</legend>
+              <div class="row"><label>Victoria</label><input id="cfg-p-win" type="number" step="0.5" value="1"></div>
+              <div class="row"><label>Empate</label><input id="cfg-p-draw" type="number" step="0.5" value="0.5"></div>
+              <div class="row"><label>Derrota</label><input id="cfg-p-loss" type="number" step="0.5" value="0"></div>
+            </fieldset>
+            <fieldset>
+              <legend>Desempate</legend>
+              <label><input type="checkbox" id="cfg-desempate-on" checked> Preguntar/activar desempate</label>
+              <label>Modo</label>
+              <select id="cfg-desempate-modo">
+                <option value="criterios">Criterios (Buchholz → Sonneborn → Directo)</option>
+                <option value="playoff">Playoff (rápidas/Armagedón)</option>
+              </select>
+            </fieldset>
+          </div>
+          <div>
+            <h3>Seleccionar participantes</h3>
+            <div class="row"><input id="busca-repo" type="search" placeholder="Buscar en repositorio..." /></div>
+            <div class="dual">
+              <div><h4>Repositorio</h4><ul id="lista-repo" class="lista"></ul></div>
+              <div><h4>En el torneo</h4><ul id="lista-seleccionados" class="lista"></ul></div>
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="btn-guardar-config" class="btn">Guardar</button>
+          <button id="btn-iniciar-torneo" class="btn primary">Iniciar torneo</button>
+          <button class="btn secondary" data-nav="torneos">Cancelar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ♟️ RONDA -->
+    <!-- ===================================================== -->
+    <section id="view-torneo-ronda" class="pantalla hidden">
+      <div class="panel">
+        <h2 id="hdr-ronda">Ronda</h2>
+        <div class="row">
+          <button id="btn-volver-torneo" class="btn secondary">Volver</button>
+          <button id="btn-ir-tabla" class="btn">Ver clasificación</button>
+          <button id="btn-ir-hist" class="btn">Historial</button>
+        </div>
+        <table class="tabla">
+          <thead><tr><th>Mesa</th><th>Blancas</th><th>Negras</th><th>Resultado</th></tr></thead>
+          <tbody id="tbody-ronda"></tbody>
+        </table>
+        <div class="actions">
+          <button id="btn-guardar-ronda" class="btn">Guardar parciales</button>
+          <button id="btn-cerrar-ronda" class="btn primary">Ronda terminada</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- 🧮 TABLA CLASIFICACIÓN -->
+    <!-- ===================================================== -->
+    <section id="view-torneo-tabla" class="pantalla hidden">
+      <div class="panel">
+        <h2>Clasificación</h2>
+        <div class="row">
+          <button id="btn-tabla-volver" class="btn secondary">Volver</button>
+          <button id="btn-finalizar-torneo" class="btn danger">Finalizar torneo</button>
+          <button id="btn-exportar-torneo" class="btn">Exportar torneo</button>
+        </div>
+        <table class="tabla">
+          <thead><tr><th>#</th><th>Jugador</th><th>Puntos</th><th>Elo (Δ)</th><th>Buchholz</th><th>Sonneborn</th></tr>
+</thead>
+          <tbody id="tbody-tabla"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- 📜 HISTORIAL -->
+    <!-- ===================================================== -->
+    <section id="view-torneo-hist" class="pantalla hidden">
+      <div class="panel">
+        <h2>Historial de rondas</h2>
+        <div class="row"><button id="btn-hist-volver" class="btn secondary">Volver</button></div>
+        <div id="historial-contenido"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- 🏆 NUEVA: RESUMEN DEL TORNEO TERMINADO -->
+    <!-- ===================================================== -->
+    <section id="view-torneo-resumen" class="pantalla hidden">
+      <div class="panel">
+        <h2>Resumen del Torneo</h2>
+        <div class="tabs">
+          <button class="tab active" data-tab="res-clasif">Clasificación</button>
+          <button class="tab" data-tab="res-rondas">Rondas</button>
+          <button class="tab" data-tab="res-detalles">Detalles</button>
+        </div>
+        <div id="res-clasif" class="tabview"></div>
+        <div id="res-rondas" class="tabview hidden"></div>
+        <div id="res-detalles" class="tabview hidden"></div>
+        <div class="actions">
+          <button id="btn-volver-resumen" class="btn secondary">Volver</button>
+          <button id="btn-exportar-excel" class="btn primary">Exportar todo a Excel</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="dialogs-root"></div>
+
+  <!-- ===================================================== -->
+  <!-- 🧩 SCRIPTS -->
+  <!-- ===================================================== -->
+  <script src="utils.js"></script>
+  <script src="modelos.js"></script>
+  <script src="storage.js"></script>
+  <script src="reglas_puntuacion.js"></script>
+  <script src="color_manager.js"></script>
+  <script src="elo_manager.js"></script>
+  <script src="emparejamientos_liga.js"></script>
+  <script src="emparejamientos_suizo.js"></script>
+  <script src="emparejamientos_elimin.js"></script>
+  <script src="desempates.js"></script>
+  <script src="validacion.js"></script>
+  <script src="export_import.js"></script>
+  <script src="ui_dialogs.js"></script>
+  <script src="avisos.js"></script>
+  <script src="ui_router.js"></script>
+  <script src="ui_home.js"></script>
+  <script src="ui_participantes.js"></script>
+  <script src="ui_torneos_list.js"></script>
+  <script src="ui_torneo_config.js"></script>
+  <script src="ui_torneo_ronda.js"></script>
+  <script src="ui_torneo_tabla.js"></script>
+  <script src="ui_torneo_hist.js"></script>
+  <script src="ui_torneo_resumen.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
